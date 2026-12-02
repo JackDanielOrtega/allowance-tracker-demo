@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Test — Allowance Tracker</title>
+  <link rel="stylesheet" href="/styles/desktopview_styles/ai-test.css" media="(min-width: 769px)">
+  <link rel="stylesheet" href="/styles/mobileview_styles/ai-test.css" media="(max-width: 768px)">
+  <script src="/scripts/ai-test.js" defer></script>
+</head>
+<body>
+  <header class="top-nav">
+    <button type="button" id="back-btn" class="btn-back">← Back</button>
+  </header>
+
+  <main class="main-wrapper">
+    <section class="glass-card" aria-labelledby="page-title">
+      <h1 id="page-title" class="card-title">Gemini + MongoDB Test</h1>
+
+      <form id="ai-test-form" class="test-form">
+        <label for="prompt-input" class="field-label">Test Prompt</label>
+        <textarea
+          id="prompt-input"
+          class="prompt-input"
+          rows="3"
+          placeholder="Ask Gemini about your MongoDB test data..."
+          required
+        >What is inside my database, and what is my remaining balance after all expenses?</textarea>
+
+        <button type="submit" id="send-btn" class="btn-primary">Run AI Test</button>
+      </form>
+
+      <div class="output-block">
+        <span id="status-badge" class="status-badge">Ready</span>
+        <pre id="response-output" class="response-output">Click "Run AI Test" to verify MongoDB and GEMINI_API_KEY.</pre>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
