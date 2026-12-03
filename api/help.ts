@@ -95,7 +95,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!geminiResponse.ok) {
       const errorText = await geminiResponse.text();
       console.error("Gemini API error:", geminiResponse.status, errorText);
-      return res.status(502).json({ error: "AI Assistant is temporarily unavailable." });
+      return res.status(502).json({ error: "AI Assistant is temporarily unavailable, please try again later mwhehehehe😁👍" });
     }
 
     const geminiData = (await geminiResponse.json()) as {
