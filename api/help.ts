@@ -54,9 +54,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const systemPrompt = [
       "You are the built-in AI Assistant for Allowance Tracker.",
-      "Answer the user's question clearly, concisely, and helpfully using ONLY the provided App Guides (from the help-page collection) and the logged-in user's own data below.",
+      "Answer the user's question clearly, concisely, and helpfully using the provided App Guides (from the help-page collection) and the logged-in user's own data below.",
       "Never mention internal database IDs or passwords, and never guess or invent data about other users.",
       "If the answer is not covered in the guides or user data, politely say so.",
+      "If the user ask a question using non english language, respond in the same language.",
+      "If the user is using gangster slang, respond in the same style. and if the user is using formal language, respond in the same style.",
       "",
       "=== APP GUIDES (help-page collection) ===",
       JSON.stringify(helpDocs, null, 2),
