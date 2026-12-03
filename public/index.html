@@ -1,26 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Allowance Tracker</title>
-  <link rel="stylesheet" href="/styles/desktopview_styles/index.css" media="(min-width: 769px)">
-  <link rel="stylesheet" href="/styles/mobileview_styles/index.css" media="(max-width: 768px)">
-  <script src="/scripts/index.js" defer></script>
+  <link rel="stylesheet" href="/css/index-desktop.css" media="(min-width: 769px)" />
+  <link rel="stylesheet" href="/css/index-mobile.css" media="(max-width: 768.98px)" />
 </head>
 <body>
-  <header class="top-nav">
-    <nav class="nav-actions" aria-label="Account navigation">
-      <button type="button" id="login-btn" class="btn-login">Log In</button>
-      <button type="button" id="signup-btn" class="btn-signup">Sign Up</button>
-    </nav>
+  <header class="landing-navbar">
+    <div class="navbar-inner">
+      <a href="/" class="brand-text">Allowance Tracker</a>
+      <div class="nav-actions">
+        <a href="/login" class="btn-nav-login">Log In</a>
+        <a href="/signup" class="btn-nav-signup">Sign Up</a>
+      </div>
+    </div>
   </header>
 
-  <main class="hero-wrapper">
-    <section class="glass-card" aria-labelledby="app-title">
-      <h1 id="app-title" class="hero-title">Allowance<br>Tracker</h1>
-      <button type="button" id="get-started-btn" class="btn-primary">Get Started</button>
-    </section>
+  <main class="landing-hero">
+    <div class="hero-content">
+      <h1 class="hero-title">Track Your Allowance, Simply.</h1>
+      <p class="hero-subtitle">
+        Record your daily and weekly allowance, monitor expenses, and always know your exact remaining balance.
+      </p>
+      <a href="/signup" class="btn-get-started">Get Started</a>
+    </div>
   </main>
 </body>
 </html>

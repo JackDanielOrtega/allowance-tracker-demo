@@ -1,0 +1,152 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: #ffffff;
+  color: #0f294a;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.auth-navbar {
+  background-color: #0f294a;
+  border-bottom: 3px solid #facc15;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.navbar-inner {
+  height: 60px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-text {
+  color: #ffffff;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.auth-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 18px;
+  background-color: #ffffff;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 380px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(15, 41, 74, 0.08);
+}
+
+.auth-card-header {
+  background-color: #0f294a;
+  border-bottom: 3px solid #facc15;
+  padding: 18px 22px;
+}
+
+.auth-card-header h1 {
+  color: #ffffff;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.auth-form {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #334155;
+}
+
+.form-group input {
+  height: 44px;
+  padding: 0 13px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 9px;
+  font-size: 1rem;
+  color: #0f294a;
+  background-color: #f8fafc;
+  outline: none;
+}
+
+.form-group input:focus {
+  border-color: #0f294a;
+  background-color: #ffffff;
+}
+
+.error-message {
+  font-size: 0.84375rem;
+  font-weight: 600;
+  color: #b91c1c;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 9px 12px;
+}
+
+.btn-submit {
+  height: 46px;
+  border: none;
+  border-radius: 9px;
+  background-color: #0f294a;
+  color: #ffffff;
+  font-size: 0.96875rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 4px;
+}
+
+.btn-submit:disabled {
+  opacity: 0.65;
+}
+
+.auth-switch {
+  text-align: center;
+  font-size: 0.875rem;
+  color: #475569;
+  margin-top: 2px;
+}
+
+.auth-switch a {
+  color: #0f294a;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up — Allowance Tracker</title>
+  <link rel="stylesheet" href="/css/signup-desktop.css" media="(min-width: 769px)" />
+  <link rel="stylesheet" href="/css/signup-mobile.css" media="(max-width: 768.98px)" />
+</head>
+<body>
+  <header class="auth-navbar">
+    <div class="navbar-inner">
+      <a href="/" class="brand-text">Allowance Tracker</a>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <section class="auth-card">
+      <div class="auth-card-header">
+        <h1>Sign Up</h1>
+      </div>
+      <form id="signupForm" class="auth-form" novalidate>
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            placeholder="Choose a username"
+            autocomplete="username"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Create a password"
+            autocomplete="new-password"
+            required
+          />
+        </div>
+
+        <p id="errorMessage" class="error-message" role="alert" hidden></p>
+
+        <button type="submit" id="signupButton" class="btn-submit">Sign Up</button>
+
+        <p class="auth-switch">
+          Already have an account? <a href="/login">Log In</a>
+        </p>
+      </form>
+    </section>
+  </main>
+
+  <script src="/js/signup.js"></script>
+</body>
+</html>
