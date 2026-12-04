@@ -1,6 +1,5 @@
 (function checkSession() {
-  const userId = localStorage.getItem("userId");
-  if (!userId) {
+  if (!localStorage.getItem("userId")) {
     window.location.replace("/login");
   }
 })();
@@ -20,8 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const label = document.createElement("span");
     label.className = "message-label";
-    label.textContent =
-      role === "user" ? "You" : role === "error" ? "Notice" : "AI Assistant";
+    label.textContent = role === "user" ? "You" : role === "error" ? "Notice" : "AI Assistant";
 
     const body = document.createElement("p");
     body.className = "message-text";
@@ -63,7 +61,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       appendMessage("ai", data.answer);
-    } catch (error) {
+    } catch {
       thinkingBubble.remove();
       appendMessage("error", "Unable to reach the server. Please try again.");
     } finally {

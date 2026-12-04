@@ -29,7 +29,7 @@ body {
 }
 
 .navbar-inner {
-  height: 58px;
+  height: 56px;
   padding: 0 16px;
   display: flex;
   align-items: center;
@@ -53,7 +53,7 @@ body {
   flex: 1;
   min-height: 0;
   width: 100%;
-  padding: 12px 12px 76px 12px;
+  padding: 12px 12px 76px;
   display: flex;
   flex-direction: column;
   background-color: #ffffff;
@@ -65,8 +65,8 @@ body {
   display: flex;
   flex-direction: column;
   background-color: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 16px;
   overflow: hidden;
 }
 
@@ -80,7 +80,7 @@ body {
 }
 
 .chat-header h1 {
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 700;
   color: #0f294a;
 }
@@ -130,7 +130,7 @@ body {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #64748b;
+  color: #475569;
 }
 
 .message-user .message-label {
@@ -167,13 +167,16 @@ body {
   border-radius: 10px;
   font-size: 0.9375rem;
   color: #0f294a;
-  background-color: #f8fafc;
+  background-color: #ffffff;
   outline: none;
+}
+
+.chat-input::placeholder {
+  color: #64748b;
 }
 
 .chat-input:focus {
   border-color: #0f294a;
-  background-color: #ffffff;
 }
 
 .btn-send {
@@ -223,7 +226,6 @@ body {
   font-size: 0.72rem;
   font-weight: 600;
   text-decoration: none;
-  transition: color 0.15s ease;
 }
 
 .bottom-nav-link.active {

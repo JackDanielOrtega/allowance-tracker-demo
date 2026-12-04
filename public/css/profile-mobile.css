@@ -5,7 +5,7 @@
 }
 
 html, body {
-  height: 100%;
+  min-height: 100%;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   background-color: #ffffff;
   color: #0f294a;
@@ -29,7 +29,7 @@ body {
 }
 
 .navbar-inner {
-  height: 58px;
+  height: 56px;
   padding: 0 16px;
   display: flex;
   align-items: center;
@@ -52,8 +52,169 @@ body {
 .page-main {
   flex: 1;
   width: 100%;
-  padding: 20px 16px 84px 16px;
+  padding: 16px 14px 86px;
+}
+
+.profile-card {
   background-color: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.account-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.avatar-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: #0f294a;
+  color: #facc15;
+  font-size: 1.25rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.account-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.account-username {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #0f294a;
+}
+
+.account-role {
+  font-size: 0.8125rem;
+  color: #475569;
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid #e2e8f0;
+}
+
+.reset-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.section-title {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: #0f294a;
+}
+
+.section-desc {
+  font-size: 0.84375rem;
+  color: #475569;
+  margin-top: -10px;
+}
+
+.password-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #0f294a;
+}
+
+.form-group input {
+  height: 44px;
+  padding: 0 13px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 1rem;
+  color: #0f294a;
+  background-color: #ffffff;
+  outline: none;
+}
+
+.form-group input::placeholder {
+  color: #64748b;
+}
+
+.form-group input:focus {
+  border-color: #0f294a;
+}
+
+.form-group input.input-invalid {
+  border-color: #dc2626;
+}
+
+.field-error {
+  font-size: 0.78125rem;
+  font-weight: 600;
+  color: #dc2626;
+}
+
+.form-feedback {
+  font-size: 0.84375rem;
+  font-weight: 600;
+  padding: 9px 12px;
+  border-radius: 10px;
+}
+
+.form-feedback.success {
+  background-color: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+}
+
+.form-feedback.error {
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+
+.btn-primary {
+  height: 46px;
+  border: none;
+  border-radius: 10px;
+  background-color: #0f294a;
+  color: #ffffff;
+  font-size: 0.96875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-primary:disabled {
+  opacity: 0.65;
+}
+
+.btn-logout {
+  height: 44px;
+  border-radius: 10px;
+  border: 1.5px solid #fecaca;
+  background-color: #fef2f2;
+  color: #b91c1c;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .mobile-bottom-nav {
@@ -80,7 +241,6 @@ body {
   font-size: 0.72rem;
   font-weight: 600;
   text-decoration: none;
-  transition: color 0.15s ease;
 }
 
 .bottom-nav-link.active {

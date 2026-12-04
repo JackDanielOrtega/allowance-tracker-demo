@@ -2,30 +2,55 @@ document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("loginForm");
   const usernameInput = document.getElementById("username");
   const passwordInput = document.getElementById("password");
-  const errorMessage = document.getElementById("errorMessage");
+  const usernameError = document.getElementById("usernameError");
+  const passwordError = document.getElementById("passwordError");
+  const formError = document.getElementById("formError");
   const loginButton = document.getElementById("loginButton");
 
-  function showError(message) {
-    errorMessage.textContent = message;
-    errorMessage.hidden = false;
+  function setFieldError(input, errorEl, message) {
+    if (message) {
+      input.classList.add("input-invalid");
+      errorEl.textContent = message;
+      errorEl.hidden = false;
+    } else {
+      input.classList.remove("input-invalid");
+      errorEl.textContent = "";
+      errorEl.hidden = true;
+    }
   }
 
-  function clearError() {
-    errorMessage.textContent = "";
-    errorMessage.hidden = true;
+  function setFormError(message) {
+    formError.textContent = message;
+    formError.hidden = !message;
   }
+
+  usernameInput.addEventListener("input", () => {
+    setFieldError(usernameInput, usernameError, "");
+    setFormError("");
+  });
+
+  passwordInput.addEventListener("input", () => {
+    setFieldError(passwordInput, passwordError, "");
+    setFormError("");
+  });
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    clearError();
+    setFormError("");
 
     const username = usernameInput.value.trim();
     const password = passwordInput.value;
+    let valid = true;
 
-    if (!username || !password) {
-      showError("Please enter both your username and password.");
-      return;
+    if (!username) {
+      setFieldError(usernameInput, usernameError, "Please enter your username.");
+      valid = false;
     }
+    if (!password) {
+      setFieldError(passwordInput, passwordError, "Please enter your password.");
+      valid = false;
+    }
+    if (!valid) return;
 
     loginButton.disabled = true;
     loginButton.textContent = "Logging in...";
@@ -40,15 +65,15 @@ document.addEventListener("DOMContentLoaded", () => {
       const data = await response.json();
 
       if (!response.ok) {
-        showError(data.error || "Invalid username or password.");
+        setFormError(data.error || "Invalid username or password.");
         return;
       }
 
       localStorage.setItem("userId", data.userId);
       localStorage.setItem("username", data.username);
       window.location.href = "/home";
-    } catch (error) {
-      showError("Unable to reach the server. Please try again.");
+    } catch {
+      setFormError("Unable to reach the server. Please try again.");
     } finally {
       loginButton.disabled = false;
       loginButton.textContent = "Log In";

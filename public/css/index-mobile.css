@@ -57,7 +57,7 @@ body {
   justify-content: center;
   height: 34px;
   padding: 0 12px;
-  border-radius: 7px;
+  border-radius: 8px;
   border: 1.5px solid rgba(255, 255, 255, 0.45);
   color: #ffffff;
   font-size: 0.8125rem;
@@ -72,7 +72,7 @@ body {
   justify-content: center;
   height: 34px;
   padding: 0 13px;
-  border-radius: 7px;
+  border-radius: 8px;
   background-color: #facc15;
   color: #0f294a;
   font-size: 0.8125rem;
@@ -81,7 +81,6 @@ body {
   white-space: nowrap;
 }
 
-/* Ready for a future background photo via background-image */
 .landing-hero {
   flex: 1;
   display: flex;

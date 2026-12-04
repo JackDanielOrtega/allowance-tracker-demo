@@ -6,7 +6,6 @@
   <title>Profile — Allowance Tracker</title>
   <link rel="stylesheet" href="/css/profile-desktop.css" media="(min-width: 769px)" />
   <link rel="stylesheet" href="/css/profile-mobile.css" media="(max-width: 768.98px)" />
-  <script src="/js/profile.js"></script>
 </head>
 <body>
   <header class="top-navbar">
@@ -21,13 +20,60 @@
     </div>
   </header>
 
-  <main class="page-main"></main>
+  <main class="page-main">
+    <section class="profile-card" aria-label="Account Settings">
+      <div class="account-header">
+        <div id="avatarCircle" class="avatar-circle" aria-hidden="true">U</div>
+        <div class="account-meta">
+          <h1 id="displayUsername" class="account-username">@user</h1>
+          <p class="account-role">Allowance Tracker Account</p>
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <div class="reset-section">
+        <h2 class="section-title">Reset Password</h2>
+        <p class="section-desc">Enter your current password and choose a new password below.</p>
+
+        <form id="passwordForm" class="password-form" novalidate>
+          <div class="form-group">
+            <label for="currentPassword">Current Password</label>
+            <input type="password" id="currentPassword" placeholder="Enter current password" autocomplete="current-password" required />
+            <p id="currentPasswordError" class="field-error" hidden></p>
+          </div>
+
+          <div class="form-group">
+            <label for="newPassword">New Password</label>
+            <input type="password" id="newPassword" placeholder="Enter new password" autocomplete="new-password" required />
+            <p id="newPasswordError" class="field-error" hidden></p>
+          </div>
+
+          <div class="form-group">
+            <label for="confirmPassword">Confirm New Password</label>
+            <input type="password" id="confirmPassword" placeholder="Re-enter new password" autocomplete="new-password" required />
+            <p id="confirmPasswordError" class="field-error" hidden></p>
+          </div>
+
+          <p id="passwordFeedback" class="form-feedback" role="status" hidden></p>
+
+          <button type="submit" id="updatePasswordBtn" class="btn-primary">Update Password</button>
+        </form>
+      </div>
+
+      <hr class="divider" />
+
+      <button type="button" id="logoutBtn" class="btn-logout">Log Out</button>
+    </section>
+  </main>
 
   <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
-      <a href="/home" class="bottom-nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9 21v-6h6v6"/></svg><span>Home</span></a>
-      <a href="/history" class="bottom-nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="4" y1="18" x2="12" y2="18"/></svg><span>History</span></a>
-      <a href="/help" class="bottom-nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.8.8c0 1.7-2.3 2.2-2.3 3.7"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg><span>Help</span></a>
-      <a href="/profile" class="bottom-nav-link active" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg><span>Profile</span></a>
+    <a href="/home" class="bottom-nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9 21v-6h6v6"/></svg><span>Home</span></a>
+    <a href="/history" class="bottom-nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="4" y1="18" x2="12" y2="18"/></svg><span>History</span></a>
+    <a href="/help" class="bottom-nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.8.8c0 1.7-2.3 2.2-2.3 3.7"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg><span>Help</span></a>
+    <a href="/profile" class="bottom-nav-link active" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg><span>Profile</span></a>
   </nav>
+
+  <script src="/js/profile.js"></script>
 </body>
 </html>

@@ -56,7 +56,7 @@ body {
   justify-content: center;
   height: 40px;
   padding: 0 20px;
-  border-radius: 8px;
+  border-radius: 10px;
   border: 1.5px solid rgba(255, 255, 255, 0.45);
   color: #ffffff;
   font-size: 0.9375rem;
@@ -77,7 +77,7 @@ body {
   justify-content: center;
   height: 40px;
   padding: 0 22px;
-  border-radius: 8px;
+  border-radius: 10px;
   background-color: #facc15;
   color: #0f294a;
   font-size: 0.9375rem;
@@ -91,7 +91,6 @@ body {
   background-color: #eab308;
 }
 
-/* Ready for a future background photo via background-image */
 .landing-hero {
   flex: 1;
   display: flex;
@@ -135,7 +134,7 @@ body {
   justify-content: center;
   height: 50px;
   padding: 0 38px;
-  border-radius: 10px;
+  border-radius: 12px;
   background-color: #facc15;
   color: #0f294a;
   font-size: 1rem;

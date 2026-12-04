@@ -57,7 +57,7 @@ body {
   max-width: 420px;
   background-color: #ffffff;
   border: 1px solid #e2e8f0;
-  border-radius: 14px;
+  border-radius: 20px;
   overflow: hidden;
   box-shadow: 0 10px 30px rgba(15, 41, 74, 0.08);
 }
@@ -78,54 +78,65 @@ body {
   padding: 28px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
 }
 
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
 }
 
 .form-group label {
-  font-size: 0.78125rem;
+  font-size: 0.8125rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #334155;
+  color: #0f294a;
 }
 
 .form-group input {
   height: 46px;
   padding: 0 14px;
   border: 1.5px solid #cbd5e1;
-  border-radius: 9px;
+  border-radius: 10px;
   font-size: 0.96875rem;
   color: #0f294a;
-  background-color: #f8fafc;
+  background-color: #ffffff;
   outline: none;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: border-color 0.15s ease;
+}
+
+.form-group input::placeholder {
+  color: #64748b;
 }
 
 .form-group input:focus {
   border-color: #0f294a;
-  background-color: #ffffff;
 }
 
-.error-message {
+.form-group input.input-invalid {
+  border-color: #dc2626;
+}
+
+.field-error {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #dc2626;
+}
+
+.form-error {
   font-size: 0.875rem;
   font-weight: 600;
   color: #b91c1c;
   background-color: #fef2f2;
   border: 1px solid #fecaca;
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 10px 12px;
 }
 
 .btn-submit {
   height: 46px;
   border: none;
-  border-radius: 9px;
+  border-radius: 10px;
   background-color: #facc15;
   color: #0f294a;
   font-size: 0.96875rem;
@@ -148,7 +159,6 @@ body {
   text-align: center;
   font-size: 0.9rem;
   color: #475569;
-  margin-top: 4px;
 }
 
 .auth-switch a {

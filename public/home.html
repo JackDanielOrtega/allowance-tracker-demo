@@ -6,7 +6,6 @@
   <title>Home — Allowance Tracker</title>
   <link rel="stylesheet" href="/css/home-desktop.css" media="(min-width: 769px)" />
   <link rel="stylesheet" href="/css/home-mobile.css" media="(max-width: 768.98px)" />
-  <script src="/js/home.js"></script>
 </head>
 <body>
   <header class="top-navbar">
@@ -21,13 +20,101 @@
     </div>
   </header>
 
-  <main class="page-main"></main>
+  <main class="page-main">
+    <div class="timeframe-bar" role="tablist" aria-label="Summary timeframe">
+      <button type="button" class="timeframe-btn active" data-range="today" role="tab" aria-selected="true">Today</button>
+      <button type="button" class="timeframe-btn" data-range="7d" role="tab" aria-selected="false">Last 7 Days</button>
+      <button type="button" class="timeframe-btn" data-range="30d" role="tab" aria-selected="false">Last 30 Days</button>
+      <button type="button" class="timeframe-btn" data-range="all" role="tab" aria-selected="false">All Time</button>
+    </div>
+
+    <section class="summary-grid" aria-label="Balance summary">
+      <article class="balance-card">
+        <span class="balance-label">Available Balance</span>
+        <p id="availableBalance" class="balance-value">&#8369; 0.00</p>
+        <span class="balance-sub">All-time remaining balance</span>
+      </article>
+
+      <div class="totals-stack">
+        <article class="metric-card metric-allowance">
+          <div class="metric-top">
+            <span class="metric-label">Total Allowance</span>
+            <span id="allowanceRangeTag" class="range-tag">Today</span>
+          </div>
+          <p id="totalAllowance" class="metric-value">&#8369; 0.00</p>
+        </article>
+
+        <article class="metric-card metric-expense">
+          <div class="metric-top">
+            <span class="metric-label">Total Expenses</span>
+            <span id="expenseRangeTag" class="range-tag">Today</span>
+          </div>
+          <p id="totalExpenses" class="metric-value">&#8369; 0.00</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="form-card" aria-label="Add Transaction">
+      <h2 class="card-title">Add Transaction</h2>
+
+      <form id="transactionForm" class="tx-form" novalidate>
+        <div class="form-group">
+          <span class="field-label">Transaction Type</span>
+          <div class="type-toggle" role="group" aria-label="Transaction type">
+            <button type="button" id="typeExpense" class="type-btn active-expense" data-type="expense">Expense (-)</button>
+            <button type="button" id="typeIncome" class="type-btn" data-type="income">Income (+)</button>
+          </div>
+        </div>
+
+        <div class="form-row-two">
+          <div class="form-group">
+            <label for="amount">Amount</label>
+            <input type="number" id="amount" name="amount" min="0.01" step="0.01" placeholder="0.00" required />
+            <p id="amountError" class="field-error" hidden></p>
+          </div>
+
+          <div class="form-group">
+            <label for="date">Date</label>
+            <input type="date" id="date" name="date" required />
+            <p id="dateError" class="field-error" hidden></p>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description</label>
+          <input type="text" id="description" name="description" placeholder="e.g., Lunch, Jeepney fare, Weekly allowance" required />
+          <p id="descriptionError" class="field-error" hidden></p>
+        </div>
+
+        <div class="form-group">
+          <label for="category">Category</label>
+          <select id="category" name="category" required>
+            <option value="">Select category</option>
+            <option value="Food">Food</option>
+            <option value="Transport">Transport</option>
+            <option value="Allowance">Allowance</option>
+            <option value="School">School</option>
+            <option value="Bills">Bills</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Other">Other</option>
+          </select>
+          <p id="categoryError" class="field-error" hidden></p>
+        </div>
+
+        <p id="formFeedback" class="form-feedback" role="status" hidden></p>
+
+        <button type="submit" id="addButton" class="btn-primary">Add Transaction</button>
+      </form>
+    </section>
+  </main>
 
   <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
-      <a href="/home" class="bottom-nav-link active" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9 21v-6h6v6"/></svg><span>Home</span></a>
-      <a href="/history" class="bottom-nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="4" y1="18" x2="12" y2="18"/></svg><span>History</span></a>
-      <a href="/help" class="bottom-nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.8.8c0 1.7-2.3 2.2-2.3 3.7"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg><span>Help</span></a>
-      <a href="/profile" class="bottom-nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg><span>Profile</span></a>
+    <a href="/home" class="bottom-nav-link active" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9 21v-6h6v6"/></svg><span>Home</span></a>
+    <a href="/history" class="bottom-nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="4" y1="18" x2="12" y2="18"/></svg><span>History</span></a>
+    <a href="/help" class="bottom-nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.8.8c0 1.7-2.3 2.2-2.3 3.7"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg><span>Help</span></a>
+    <a href="/profile" class="bottom-nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg><span>Profile</span></a>
   </nav>
+
+  <script src="/js/home.js"></script>
 </body>
 </html>
