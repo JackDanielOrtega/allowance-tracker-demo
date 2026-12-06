@@ -1,7 +1,38 @@
-// Purpose: Queries shared "help-page" guides plus ONLY the logged-in user's data in parallel, pre-calculates totals, and sends them to Gemini 4 Hydrogen.
+// Purpose: Queries "help-page" guides and the logged-in user's data in parallel, mirrors the user's language/style, and retries transient Gemini API errors.
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { ObjectId } from "mongodb";
 import { connectToDatabase } from "./_db";
+
+// Helper to pause briefly before retrying a temporary Gemini API error
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// Helper to call Gemini with 1 automatic retry on rate-limit (429) or busy-server (503) responses
+async function requestGemini(endpoint: string, apiKey: string, payload: object): Promise<Response> {
+  let response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": apiKey,
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (response.status === 429 || response.status === 503) {
+    await wait(1200);
+    response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
+      body: JSON.stringify(payload),
+    });
+  }
+
+  return response;
+}
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   // Only allow POST requests for AI chat messages
@@ -30,7 +61,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const { db } = await connectToDatabase();
 
-    // Run all 3 MongoDB queries in parallel to cut down database wait time
+    // Run all 3 MongoDB queries in parallel to reduce wait time
     const [helpDocs, currentUser, allUserTx] = await Promise.all([
       db.collection("help-page").find({}, { projection: { _id: 0 } }).limit(20).toArray(),
       db.collection("users").findOne({ _id: new ObjectId(userId) }, { projection: { _id: 0, username: 1 } }),
@@ -44,7 +75,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(404).json({ error: "User account not found." });
     }
 
-    // Pre-calculate all-time totals on the server so the AI responds faster and accurately
+    // Pre-calculate all-time totals on the server for speed and exact math
     let totalAllowance = 0;
     let totalExpenses = 0;
     for (const tx of allUserTx) {
@@ -63,15 +94,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       transactionCount: allUserTx.length,
     };
 
-    // Keep the prompt lightweight by sending only the 20 most recent records plus the full summary
+    // Keep the prompt compact by sending only the 20 most recent records plus the summary
     const recentTransactions = allUserTx.slice(0, 20);
 
-    // Build the prompt context: prioritize app guides & user data, and always provide a brief helpful reply
+    // Define AI behavior: match any language and tone/style while staying accurate and helpful
     const systemPrompt = [
       "You are the built-in AI Assistant for Allowance Tracker.",
-      "Always give a direct, helpful, and concise answer (2-4 sentences unless more detail is requested).",
-      "Prioritize the App Guides and this logged-in user's summary and recent transactions below.",
-      "For general greetings, budgeting tips, or app questions not explicitly listed in the guides, still answer helpfully.",
+      "Always respond in the exact same language as the user's message (English, Tagalog, Hiligaynon, Bisaya, Spanish, or any other language).",
+      "Match the user's tone and speaking style (for example: formal, casual, playful, or slang like gangsta), while keeping it friendly and safe (no profanity or slurs).",
+      "Always provide a direct, helpful, and concise answer (2-4 sentences unless the user asks for more detail).",
+      "Prioritize the App Guides and this logged-in user's summary and recent transactions below, and still answer general greetings, budgeting tips, or app questions helpfully.",
       "Use Philippine Peso (₱) for amounts. Never mention internal database IDs, passwords, or other users.",
       "",
       "=== APP GUIDES (help-page) ===",
@@ -88,21 +120,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const model = process.env.GEMINI_MODEL || "gemini-4-hydrogen";
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
-    const geminiResponse = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey,
-      },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemPrompt }] },
-        contents: [{ role: "user", parts: [{ text: question }] }],
-      }),
+    const geminiResponse = await requestGemini(endpoint, apiKey, {
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      contents: [{ role: "user", parts: [{ text: question }] }],
     });
 
     if (!geminiResponse.ok) {
       const errorText = await geminiResponse.text();
       console.error("Gemini API error:", geminiResponse.status, errorText);
+
+      if (geminiResponse.status === 429) {
+        return res.status(429).json({
+          error: "Too many messages right now. Please wait a few seconds and try again.",
+        });
+      }
+
       return res.status(502).json({ error: "AI Assistant is temporarily unavailable." });
     }
 
@@ -120,7 +152,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         ?.filter((part) => !part.thought && typeof part.text === "string")
         .map((part) => part.text || "")
         .join("")
-        .trim() || "I could not generate a response right now. Please try again.";
+        .trim() || "I couldn't catch that properly—try rephrasing your question and I'll help right away.";
 
     return res.status(200).json({ answer });
   } catch (error) {
