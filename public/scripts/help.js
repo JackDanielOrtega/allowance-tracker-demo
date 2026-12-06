@@ -1,18 +1,23 @@
+// Purpose: Powers the Help page AI Assistant chat interface and communicates with /api/help.
+
+// Redirect unauthenticated visitors back to Log In before rendering the page
 (function checkSession() {
-  if (!localStorage.getItem("userId")) {
+  if (!localStorage.getItem("username")) {
     window.location.replace("/login");
   }
 })();
 
 document.addEventListener("DOMContentLoaded", () => {
-  const userId = localStorage.getItem("userId");
-  if (!userId) return;
+  const username = localStorage.getItem("username");
+  if (!username) return;
 
+  // Collect chat form and message container elements
   const form = document.getElementById("helpForm");
   const questionInput = document.getElementById("questionInput");
   const sendButton = document.getElementById("sendButton");
   const chatMessages = document.getElementById("chatMessages");
 
+  // Create and append a user, AI, or notice bubble to the chat feed
   function appendMessage(role, text) {
     const wrapper = document.createElement("div");
     wrapper.className = `message message-${role}`;
@@ -32,6 +37,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return wrapper;
   }
 
+  // Send the user's question to /api/help and display the AI response
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
@@ -49,7 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const response = await fetch("/api/help", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question, userId }),
+        body: JSON.stringify({ question, username }),
       });
 
       const data = await response.json();

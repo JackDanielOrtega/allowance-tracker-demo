@@ -1,3 +1,6 @@
+/* Purpose: Mobile History page stylesheet for Allowance Tracker. */
+
+/* Base reset and page typography */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -19,6 +22,7 @@ body {
   min-height: 100dvh;
 }
 
+/* Sticky top navigation bar */
 .top-navbar {
   background-color: #0f294a;
   border-bottom: 3px solid #facc15;
@@ -49,6 +53,7 @@ body {
   display: none;
 }
 
+/* Main history page container */
 .page-main {
   flex: 1;
   width: 100%;
@@ -58,6 +63,7 @@ body {
   gap: 16px;
 }
 
+/* Inline Edit Transaction card and Transaction History card */
 .edit-card,
 .history-card {
   background-color: #ffffff;
@@ -207,6 +213,7 @@ body {
   opacity: 0.65;
 }
 
+/* Search bar and type/category/timeframe filter dropdowns */
 .filter-bar {
   display: flex;
   flex-direction: column;
@@ -258,6 +265,7 @@ body {
   padding: 24px 12px;
 }
 
+/* Transaction row cards and Edit/Delete row buttons */
 .transaction-list {
   display: flex;
   flex-direction: column;
@@ -355,6 +363,7 @@ body {
   color: #b91c1c;
 }
 
+/* Centered Delete Transaction confirmation dialog */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -438,6 +447,7 @@ body {
   opacity: 0.65;
 }
 
+/* Fixed mobile bottom navigation bar */
 .mobile-bottom-nav {
   position: fixed;
   bottom: 0;
@@ -475,6 +485,7 @@ body {
   flex-shrink: 0;
 }
 
+/* Custom aligned dropdown chevron for edit and filter selects */
 .form-group select {
   appearance: none;
   -webkit-appearance: none;

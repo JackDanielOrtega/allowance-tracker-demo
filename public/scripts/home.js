@@ -1,13 +1,17 @@
+// Purpose: Powers the Home dashboard summary cards, rolling timeframe filters, and Add Transaction form.
+
+// Redirect unauthenticated visitors back to Log In before rendering the page
 (function checkSession() {
-  if (!localStorage.getItem("userId")) {
+  if (!localStorage.getItem("username")) {
     window.location.replace("/login");
   }
 })();
 
 document.addEventListener("DOMContentLoaded", () => {
-  const userId = localStorage.getItem("userId");
-  if (!userId) return;
+  const username = localStorage.getItem("username");
+  if (!username) return;
 
+  // Display labels for each rolling timeframe filter
   const RANGE_LABELS = {
     today: "Today",
     "7d": "Last 7 Days",
@@ -15,10 +19,12 @@ document.addEventListener("DOMContentLoaded", () => {
     all: "All Time",
   };
 
+  // In-memory state for loaded transactions and active UI selections
   let allTransactions = [];
   let activeRange = "today";
   let selectedType = "expense";
 
+  // Collect summary and form DOM elements
   const availableBalanceEl = document.getElementById("availableBalance");
   const totalAllowanceEl = document.getElementById("totalAllowance");
   const totalExpensesEl = document.getElementById("totalExpenses");
@@ -40,6 +46,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const formFeedback = document.getElementById("formFeedback");
   const addButton = document.getElementById("addButton");
 
+  // Format a local YYYY-MM-DD date string shifted by offsetDays
   function getLocalDateString(offsetDays = 0) {
     const now = new Date();
     now.setDate(now.getDate() + offsetDays);
@@ -49,6 +56,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return `${y}-${m}-${d}`;
   }
 
+  // Format numeric totals as Philippine Pesos with 2 decimal places
   function formatPeso(value) {
     const sign = value < 0 ? "-" : "";
     const formatted = Math.abs(value).toLocaleString("en-PH", {
@@ -58,6 +66,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return `${sign}₱ ${formatted}`;
   }
 
+  // Check whether a transaction date falls inside the active rolling timeframe
   function inRange(txDate, range) {
     if (range === "all") return true;
     const today = getLocalDateString(0);
@@ -67,6 +76,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return true;
   }
 
+  // Recalculate all-time Available Balance and timeframe-filtered Allowance & Expenses
   function renderSummary() {
     let allTimeIncome = 0;
     let allTimeExpense = 0;
@@ -91,6 +101,7 @@ document.addEventListener("DOMContentLoaded", () => {
     expenseRangeTag.textContent = RANGE_LABELS[activeRange];
   }
 
+  // Toggle inline validation error text under a specific field
   function setFieldError(input, errorEl, message) {
     if (message) {
       input.classList.add("input-invalid");
@@ -103,21 +114,24 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // Display a success or error status banner above the submit button
   function showFeedback(message, kind) {
     formFeedback.textContent = message;
     formFeedback.className = `form-feedback ${kind}`;
     formFeedback.hidden = !message;
   }
 
+  // Switch active visual styling between Expense (-) and Income (+)
   function setType(type) {
     selectedType = type;
     typeExpenseBtn.className = type === "expense" ? "type-btn active-expense" : "type-btn";
     typeIncomeBtn.className = type === "income" ? "type-btn active-income" : "type-btn";
   }
 
+  // Fetch all saved transactions for the logged-in username from MongoDB
   async function loadTransactions() {
     try {
-      const response = await fetch(`/api/transactions?userId=${encodeURIComponent(userId)}`);
+      const response = await fetch(`/api/transactions?username=${encodeURIComponent(username)}`);
       const data = await response.json();
       if (response.ok && Array.isArray(data.transactions)) {
         allTransactions = data.transactions;
@@ -128,6 +142,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // Handle timeframe tab switches (Today, Last 7 Days, Last 30 Days, All Time)
   timeframeButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
       activeRange = btn.dataset.range;
@@ -140,6 +155,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // Wire up transaction type toggle and live error clearing on inputs
   typeExpenseBtn.addEventListener("click", () => setType("expense"));
   typeIncomeBtn.addEventListener("click", () => setType("income"));
 
@@ -148,8 +164,10 @@ document.addEventListener("DOMContentLoaded", () => {
   descriptionInput.addEventListener("input", () => setFieldError(descriptionInput, descriptionError, ""));
   categorySelect.addEventListener("change", () => setFieldError(categorySelect, categoryError, ""));
 
+  // Default the date picker to today's local date
   dateInput.value = getLocalDateString(0);
 
+  // Validate and submit a new transaction to POST /api/transactions
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     showFeedback("", "success");
@@ -186,7 +204,7 @@ document.addEventListener("DOMContentLoaded", () => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          userId,
+          username,
           type: selectedType,
           amount,
           date,
@@ -201,6 +219,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
+      // Prepend the new record, update totals, and clear the form
       allTransactions.unshift(data.transaction);
       renderSummary();
       amountInput.value = "";
@@ -216,5 +235,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  // Load initial dashboard totals on startup
   loadTransactions();
 });

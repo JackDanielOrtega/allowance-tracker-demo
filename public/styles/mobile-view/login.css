@@ -1,3 +1,6 @@
+/* Purpose: Mobile Login page stylesheet for Allowance Tracker. */
+
+/* Base reset and page typography */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -19,6 +22,7 @@ body {
   min-height: 100dvh;
 }
 
+/* Minimal top navigation bar for authentication */
 .auth-navbar {
   background-color: #0f294a;
   border-bottom: 3px solid #facc15;
@@ -43,6 +47,7 @@ body {
   white-space: nowrap;
 }
 
+/* Centered login card layout */
 .auth-main {
   flex: 1;
   display: flex;
@@ -74,6 +79,7 @@ body {
   font-weight: 700;
 }
 
+/* Form inputs, inline errors, and Log In submit button */
 .auth-form {
   padding: 20px;
   display: flex;

@@ -1,3 +1,6 @@
+/* Purpose: Desktop Home page stylesheet for Allowance Tracker. */
+
+/* Base reset and page typography */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -18,6 +21,7 @@ body {
   min-height: 100vh;
 }
 
+/* Sticky top navigation bar */
 .top-navbar {
   background-color: #0f294a;
   border-bottom: 3px solid #facc15;
@@ -83,6 +87,7 @@ body {
   flex-shrink: 0;
 }
 
+/* Main dashboard container */
 .page-main {
   flex: 1;
   width: 100%;
@@ -94,6 +99,7 @@ body {
   gap: 20px;
 }
 
+/* Equal-width rolling timeframe filter tabs */
 .timeframe-bar {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -126,6 +132,7 @@ body {
   font-weight: 700;
 }
 
+/* Available Balance, Total Allowance, and Total Expenses summary cards */
 .summary-grid {
   display: grid;
   grid-template-columns: 1.15fr 1fr;
@@ -221,6 +228,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Add Transaction card and form controls */
 .form-card {
   background-color: #ffffff;
   border: 1.5px solid #e2e8f0;
@@ -364,10 +372,12 @@ body {
   cursor: not-allowed;
 }
 
+/* Fixed mobile bottom navigation bar */
 .mobile-bottom-nav {
   display: none;
 }
 
+/* Custom aligned dropdown chevron for select inputs */
 .form-group select {
   appearance: none;
   -webkit-appearance: none;

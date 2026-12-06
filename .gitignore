@@ -1,3 +1,4 @@
+# Dependencies and local environment secrets
 node_modules/
 .env
 .env.local

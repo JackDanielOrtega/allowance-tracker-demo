@@ -1,4 +1,6 @@
+// Purpose: Handles Sign Up form validation, account registration via /api/signup, and automatic login.
 document.addEventListener("DOMContentLoaded", () => {
+  // Collect signup form DOM elements
   const form = document.getElementById("signupForm");
   const usernameInput = document.getElementById("username");
   const passwordInput = document.getElementById("password");
@@ -7,6 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const formError = document.getElementById("formError");
   const signupButton = document.getElementById("signupButton");
 
+  // Toggle an inline error message below an individual input field
   function setFieldError(input, errorEl, message) {
     if (message) {
       input.classList.add("input-invalid");
@@ -19,11 +22,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // Toggle the form-level registration error banner
   function setFormError(message) {
     formError.textContent = message;
     formError.hidden = !message;
   }
 
+  // Clear validation errors as soon as the user modifies an input
   usernameInput.addEventListener("input", () => {
     setFieldError(usernameInput, usernameError, "");
     setFormError("");
@@ -34,6 +39,7 @@ document.addEventListener("DOMContentLoaded", () => {
     setFormError("");
   });
 
+  // Validate fields and register the new account through /api/signup
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     setFormError("");
@@ -69,7 +75,8 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      localStorage.setItem("userId", data.userId);
+      // Save the normalized username session and navigate to Home
+      localStorage.removeItem("userId");
       localStorage.setItem("username", data.username);
       window.location.href = "/home";
     } catch {

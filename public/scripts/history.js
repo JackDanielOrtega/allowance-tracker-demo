@@ -1,18 +1,23 @@
+// Purpose: Powers the History page search/filters, inline transaction editing, and confirmed deletion.
+
+// Redirect unauthenticated visitors back to Log In before rendering the page
 (function checkSession() {
-  if (!localStorage.getItem("userId")) {
+  if (!localStorage.getItem("username")) {
     window.location.replace("/login");
   }
 })();
 
 document.addEventListener("DOMContentLoaded", () => {
-  const userId = localStorage.getItem("userId");
-  if (!userId) return;
+  const username = localStorage.getItem("username");
+  if (!username) return;
 
+  // In-memory transaction list and active edit/delete target state
   let allTransactions = [];
   let editingId = null;
   let editType = "expense";
   let pendingDeleteTx = null;
 
+  // Collect inline edit form DOM elements
   const editCard = document.getElementById("editCard");
   const editForm = document.getElementById("editForm");
   const cancelEditBtn = document.getElementById("cancelEditBtn");
@@ -29,6 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const editFeedback = document.getElementById("editFeedback");
   const saveEditBtn = document.getElementById("saveEditBtn");
 
+  // Collect search, filter, and list DOM elements
   const searchInput = document.getElementById("searchInput");
   const filterType = document.getElementById("filterType");
   const filterCategory = document.getElementById("filterCategory");
@@ -37,11 +43,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const historyStatus = document.getElementById("historyStatus");
   const transactionList = document.getElementById("transactionList");
 
+  // Collect delete confirmation modal DOM elements
   const deleteModal = document.getElementById("deleteModal");
   const deletePreview = document.getElementById("deletePreview");
   const cancelDeleteBtn = document.getElementById("cancelDeleteBtn");
   const confirmDeleteBtn = document.getElementById("confirmDeleteBtn");
 
+  // Format a local YYYY-MM-DD date string shifted by offsetDays
   function getLocalDateString(offsetDays = 0) {
     const now = new Date();
     now.setDate(now.getDate() + offsetDays);
@@ -51,6 +59,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return `${y}-${m}-${d}`;
   }
 
+  // Check whether a transaction date falls inside the selected filter timeframe
   function inRange(txDate, range) {
     if (range === "all") return true;
     const today = getLocalDateString(0);
@@ -60,6 +69,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return true;
   }
 
+  // Format transaction amounts with +/- sign and Philippine Peso symbol
   function formatSignedAmount(type, amount) {
     const num = Number(amount) || 0;
     const formatted = num.toLocaleString("en-PH", {
@@ -69,6 +79,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return `${type === "income" ? "+" : "-"}₱ ${formatted}`;
   }
 
+  // Format YYYY-MM-DD strings into readable dates like "Dec 6, 2026"
   function formatDisplayDate(dateStr) {
     const parts = String(dateStr).split("-");
     if (parts.length !== 3) return dateStr;
@@ -76,6 +87,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   }
 
+  // Toggle an inline error message below an edit form field
   function setFieldError(input, errorEl, message) {
     if (message) {
       input.classList.add("input-invalid");
@@ -88,12 +100,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // Switch active visual styling between Expense (-) and Income (+) inside the edit card
   function setEditType(type) {
     editType = type;
     editTypeExpense.className = type === "expense" ? "type-btn active-expense" : "type-btn";
     editTypeIncome.className = type === "income" ? "type-btn active-income" : "type-btn";
   }
 
+  // Hide the inline edit card and reset any validation errors
   function closeEditForm() {
     editingId = null;
     editCard.hidden = true;
@@ -104,6 +118,7 @@ document.addEventListener("DOMContentLoaded", () => {
     setFieldError(editCategory, editCategoryError, "");
   }
 
+  // Populate and reveal the inline edit card above the transaction history list
   function openEditForm(tx) {
     editingId = tx.id;
     setEditType(tx.type);
@@ -120,6 +135,7 @@ document.addEventListener("DOMContentLoaded", () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  // Show the centered delete confirmation modal with the selected transaction's details
   function openDeleteModal(tx) {
     pendingDeleteTx = tx;
     deletePreview.innerHTML = "";
@@ -147,11 +163,13 @@ document.addEventListener("DOMContentLoaded", () => {
     deleteModal.hidden = false;
   }
 
+  // Hide the delete confirmation modal and clear the pending record
   function closeDeleteModal() {
     pendingDeleteTx = null;
     deleteModal.hidden = true;
   }
 
+  // Show the Reset button only when at least one search or filter option is active
   function updateResetButton() {
     const hasFilter =
       searchInput.value.trim() !== "" ||
@@ -161,6 +179,7 @@ document.addEventListener("DOMContentLoaded", () => {
     resetFiltersBtn.hidden = !hasFilter;
   }
 
+  // Filter and render transaction rows for the current viewport layout
   function renderList() {
     updateResetButton();
 
@@ -257,12 +276,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // Load all transactions for the logged-in username from /api/transactions
   async function loadTransactions() {
     historyStatus.textContent = "Loading transactions...";
     historyStatus.hidden = false;
 
     try {
-      const response = await fetch(`/api/transactions?userId=${encodeURIComponent(userId)}`);
+      const response = await fetch(`/api/transactions?username=${encodeURIComponent(username)}`);
       const data = await response.json();
       if (!response.ok) {
         historyStatus.textContent = data.error || "Unable to load transactions.";
@@ -275,6 +295,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // Wire up edit form controls and live error clearing
   editTypeExpense.addEventListener("click", () => setEditType("expense"));
   editTypeIncome.addEventListener("click", () => setEditType("income"));
   cancelEditBtn.addEventListener("click", closeEditForm);
@@ -284,6 +305,7 @@ document.addEventListener("DOMContentLoaded", () => {
   editDescription.addEventListener("input", () => setFieldError(editDescription, editDescriptionError, ""));
   editCategory.addEventListener("change", () => setFieldError(editCategory, editCategoryError, ""));
 
+  // Validate and save edited transaction values through PUT /api/transactions
   editForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!editingId) return;
@@ -322,7 +344,7 @@ document.addEventListener("DOMContentLoaded", () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           id: editingId,
-          userId,
+          username,
           type: editType,
           amount,
           date,
@@ -338,6 +360,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
+      // Replace the updated item in memory, re-sort newest first, and re-render
       const idx = allTransactions.findIndex((t) => t.id === editingId);
       if (idx !== -1) {
         allTransactions[idx] = data.transaction;
@@ -354,6 +377,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  // Wire up delete confirmation modal cancel, backdrop click, and permanent deletion
   cancelDeleteBtn.addEventListener("click", closeDeleteModal);
   deleteModal.addEventListener("click", (event) => {
     if (event.target === deleteModal) closeDeleteModal();
@@ -368,7 +392,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       const response = await fetch(
-        `/api/transactions?id=${encodeURIComponent(targetId)}&userId=${encodeURIComponent(userId)}`,
+        `/api/transactions?id=${encodeURIComponent(targetId)}&username=${encodeURIComponent(username)}`,
         { method: "DELETE" }
       );
 
@@ -384,6 +408,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  // Wire up search, filter dropdowns, reset button, and responsive re-layout
   searchInput.addEventListener("input", renderList);
   filterType.addEventListener("change", renderList);
   filterCategory.addEventListener("change", renderList);
@@ -399,5 +424,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   window.addEventListener("resize", renderList);
 
+  // Fetch initial transaction history on startup
   loadTransactions();
 });

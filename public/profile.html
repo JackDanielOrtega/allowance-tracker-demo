@@ -32,9 +32,13 @@
 
       <hr class="divider" />
 
-      <div class="reset-section">
-        <h2 class="section-title">Reset Password</h2>
-        <p class="section-desc">Enter your current password and choose a new password below.</p>
+      <p id="profileFeedback" class="form-feedback" role="status" hidden></p>
+
+      <div id="resetPasswordPanel" class="reset-panel" hidden>
+        <div class="reset-panel-header">
+          <h2 class="section-title">Reset Password</h2>
+          <button type="button" id="cancelResetBtn" class="btn-secondary-sm">Cancel</button>
+        </div>
 
         <form id="passwordForm" class="password-form" novalidate>
           <div class="form-group">
@@ -55,17 +59,29 @@
             <p id="confirmPasswordError" class="field-error" hidden></p>
           </div>
 
-          <p id="passwordFeedback" class="form-feedback" role="status" hidden></p>
-
-          <button type="submit" id="updatePasswordBtn" class="btn-primary">Update Password</button>
+          <button type="submit" id="updatePasswordBtn" class="btn-submit-reset">Update Password</button>
         </form>
       </div>
 
-      <hr class="divider" />
-
-      <button type="button" id="logoutBtn" class="btn-logout">Log Out</button>
+      <div class="profile-actions">
+        <button type="button" id="toggleResetBtn" class="btn-action-primary">Reset Password</button>
+        <button type="button" id="logoutBtn" class="btn-action-neutral">Log Out</button>
+        <button type="button" id="deleteAccountBtn" class="btn-action-danger">Delete Account</button>
+      </div>
     </section>
   </main>
+
+  <div id="deleteAccountModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle" hidden>
+    <div class="modal-card">
+      <h2 id="deleteModalTitle" class="modal-title">Delete Account?</h2>
+      <p class="modal-desc">This will permanently delete <strong id="deleteAccountUsername">@user</strong> and all recorded transactions. This action cannot be undone.</p>
+      <p id="deleteAccountError" class="form-feedback error" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button type="button" id="cancelDeleteAccountBtn" class="btn-modal-cancel">Cancel</button>
+        <button type="button" id="confirmDeleteAccountBtn" class="btn-modal-delete">Delete Account</button>
+      </div>
+    </div>
+  </div>
 
   <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
     <a href="/home" class="bottom-nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9 21v-6h6v6"/></svg><span>Home</span></a>

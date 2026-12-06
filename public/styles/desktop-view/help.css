@@ -1,3 +1,6 @@
+/* Purpose: Desktop Help page stylesheet for Allowance Tracker. */
+
+/* Base reset and full-height chat viewport */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -19,6 +22,7 @@ body {
   overflow: hidden;
 }
 
+/* Top navigation bar */
 .top-navbar {
   background-color: #0f294a;
   border-bottom: 3px solid #facc15;
@@ -83,6 +87,7 @@ body {
   flex-shrink: 0;
 }
 
+/* AI Assistant chat card container */
 .help-main {
   flex: 1;
   min-height: 0;
@@ -121,6 +126,7 @@ body {
   color: #0f294a;
 }
 
+/* Scrollable chat message feed and message bubbles */
 .chat-messages {
   flex: 1;
   min-height: 0;
@@ -184,6 +190,7 @@ body {
   word-wrap: break-word;
 }
 
+/* Bottom question input bar and send button */
 .chat-input-bar {
   padding: 16px 20px;
   background-color: #ffffff;
@@ -244,6 +251,7 @@ body {
   height: 20px;
 }
 
+/* Fixed mobile bottom navigation bar */
 .mobile-bottom-nav {
   display: none;
 }

@@ -1,3 +1,6 @@
+/* Purpose: Mobile Index page stylesheet for Allowance Tracker. */
+
+/* Base reset and page typography */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -19,6 +22,7 @@ body {
   min-height: 100dvh;
 }
 
+/* Top navigation bar with brand and auth links */
 .landing-navbar {
   background-color: #0f294a;
   border-bottom: 3px solid #facc15;
@@ -81,6 +85,7 @@ body {
   white-space: nowrap;
 }
 
+/* Centered hero welcome section and Get Started CTA */
 .landing-hero {
   flex: 1;
   display: flex;

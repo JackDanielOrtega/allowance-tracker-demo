@@ -1,4 +1,6 @@
+// Purpose: Handles Log In form validation, authentication against /api/login, and session creation.
 document.addEventListener("DOMContentLoaded", () => {
+  // Collect login form DOM elements
   const form = document.getElementById("loginForm");
   const usernameInput = document.getElementById("username");
   const passwordInput = document.getElementById("password");
@@ -7,6 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const formError = document.getElementById("formError");
   const loginButton = document.getElementById("loginButton");
 
+  // Toggle an inline error message below an individual input field
   function setFieldError(input, errorEl, message) {
     if (message) {
       input.classList.add("input-invalid");
@@ -19,11 +22,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // Toggle the top-level authentication error banner
   function setFormError(message) {
     formError.textContent = message;
     formError.hidden = !message;
   }
 
+  // Clear field and form errors immediately as the user types
   usernameInput.addEventListener("input", () => {
     setFieldError(usernameInput, usernameError, "");
     setFormError("");
@@ -34,6 +39,7 @@ document.addEventListener("DOMContentLoaded", () => {
     setFormError("");
   });
 
+  // Validate inputs and submit credentials to /api/login
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     setFormError("");
@@ -69,7 +75,8 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      localStorage.setItem("userId", data.userId);
+      // Store the normalized username in localStorage and redirect to Home
+      localStorage.removeItem("userId");
       localStorage.setItem("username", data.username);
       window.location.href = "/home";
     } catch {
