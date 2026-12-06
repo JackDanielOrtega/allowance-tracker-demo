@@ -1,4 +1,4 @@
-// Purpose: Queries shared "help-page" guides plus ONLY the logged-in user's data, then sends them to Gemini 4 Hydrogen.
+// Purpose: Queries shared "help-page" guides plus ONLY the logged-in user's data in parallel, pre-calculates totals, and sends them to Gemini 4 Hydrogen.
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { ObjectId } from "mongodb";
 import { connectToDatabase } from "./_db";
@@ -30,41 +30,58 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const { db } = await connectToDatabase();
 
-    // 1. Read shared app guides from the "help-page" collection
-    const helpDocs = await db.collection("help-page").find({}).limit(50).toArray();
-
-    // 2. Read ONLY this user's document from "users" (excluding password)
-    const currentUser = await db.collection("users").findOne(
-      { _id: new ObjectId(userId) },
-      { projection: { password: 0 } }
-    );
+    // Run all 3 MongoDB queries in parallel to cut down database wait time
+    const [helpDocs, currentUser, allUserTx] = await Promise.all([
+      db.collection("help-page").find({}, { projection: { _id: 0 } }).limit(20).toArray(),
+      db.collection("users").findOne({ _id: new ObjectId(userId) }, { projection: { _id: 0, username: 1 } }),
+      db.collection("transactions")
+        .find({ userId }, { projection: { _id: 0, userId: 0 } })
+        .sort({ date: -1, _id: -1 })
+        .toArray(),
+    ]);
 
     if (!currentUser) {
       return res.status(404).json({ error: "User account not found." });
     }
 
-    // 3. Read ONLY this user's records from "transactions"
-    const userTransactions = await db
-      .collection("transactions")
-      .find({ userId })
-      .sort({ date: -1, _id: -1 })
-      .limit(100)
-      .toArray();
+    // Pre-calculate all-time totals on the server so the AI responds faster and accurately
+    let totalAllowance = 0;
+    let totalExpenses = 0;
+    for (const tx of allUserTx) {
+      const amt = Number(tx.amount) || 0;
+      if (tx.type === "income") {
+        totalAllowance += amt;
+      } else {
+        totalExpenses += amt;
+      }
+    }
 
-    // Build the prompt context using only the guides and this user's own data
+    const summary = {
+      availableBalance: totalAllowance - totalExpenses,
+      totalAllowance,
+      totalExpenses,
+      transactionCount: allUserTx.length,
+    };
+
+    // Keep the prompt lightweight by sending only the 20 most recent records plus the full summary
+    const recentTransactions = allUserTx.slice(0, 20);
+
+    // Build the prompt context: prioritize app guides & user data, and always provide a brief helpful reply
     const systemPrompt = [
       "You are the built-in AI Assistant for Allowance Tracker.",
-      "Answer clearly and concisely using ONLY the App Guides and this logged-in user's data below.",
-      "Never expose internal database IDs or passwords, and never guess data about other users.",
+      "Always give a direct, helpful, and concise answer (2-4 sentences unless more detail is requested).",
+      "Prioritize the App Guides and this logged-in user's summary and recent transactions below.",
+      "For general greetings, budgeting tips, or app questions not explicitly listed in the guides, still answer helpfully.",
+      "Use Philippine Peso (₱) for amounts. Never mention internal database IDs, passwords, or other users.",
       "",
       "=== APP GUIDES (help-page) ===",
       JSON.stringify(helpDocs),
       "",
       "=== LOGGED-IN USER ===",
-      JSON.stringify({ username: currentUser.username }),
+      JSON.stringify({ username: currentUser.username, summary }),
       "",
-      "=== USER TRANSACTIONS ===",
-      JSON.stringify(userTransactions),
+      "=== RECENT TRANSACTIONS (up to 20 latest) ===",
+      JSON.stringify(recentTransactions),
     ].join("\n");
 
     // Send the prompt and user question to the Gemini API (gemini-4-hydrogen)
