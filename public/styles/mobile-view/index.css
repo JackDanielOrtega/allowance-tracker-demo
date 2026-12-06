@@ -22,7 +22,7 @@ body {
   min-height: 100dvh;
 }
 
-/* Top navigation bar with brand and auth links */
+/* Top navigation bar with brand on far left and equal-width auth links on far right */
 .landing-navbar {
   background-color: #0f294a;
   border-bottom: 3px solid #facc15;
@@ -31,6 +31,7 @@ body {
 }
 
 .navbar-inner {
+  width: 100%;
   height: 60px;
   padding: 0 16px;
   display: flex;
@@ -59,8 +60,8 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 76px;
   height: 34px;
-  padding: 0 12px;
   border-radius: 8px;
   border: 1.5px solid rgba(255, 255, 255, 0.45);
   color: #ffffff;
@@ -74,8 +75,8 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 76px;
   height: 34px;
-  padding: 0 13px;
   border-radius: 8px;
   background-color: #facc15;
   color: #0f294a;
