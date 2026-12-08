@@ -1,36 +1,65 @@
-// Purpose: Queries "help-page" guides and the logged-in user's data in parallel, computes totals, and requests concise, language-matched answers from Gemini 4 Hydrogen.
+// Purpose: Queries "help-page" guides and user data in parallel, uses gemini-3.5-flash-lite for fast replies, and falls back to gemini-4-hydrogen on errors.
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { connectToDatabase, normalizeUsername } from "./_db";
 
-// Pause briefly before retrying transient Gemini API errors
-function wait(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+// Extract visible answer text from a Gemini generateContent response
+function extractAnswer(geminiData: {
+  candidates?: Array<{
+    finishReason?: string;
+    content?: { parts?: Array<{ text?: string; thought?: boolean }> };
+  }>;
+}): string {
+  return (
+    geminiData.candidates?.[0]?.content?.parts
+      ?.filter((part) => !part.thought && typeof part.text === "string")
+      .map((part) => part.text || "")
+      .join("")
+      .trim() || ""
+  );
 }
 
-// Call Gemini generateContent with 1 automatic retry on 429 (rate limit) or 503 (busy server)
-async function requestGemini(endpoint: string, apiKey: string, payload: object): Promise<Response> {
-  let response = await fetch(endpoint, {
+// Call a specific Gemini model with its optimal thinking level
+async function callGeminiModel(
+  model: string,
+  thinkingLevel: "MINIMAL" | "LOW",
+  apiKey: string,
+  systemPrompt: string,
+  question: string
+) {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+
+  const response = await fetch(endpoint, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       "x-goog-api-key": apiKey,
     },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      contents: [{ role: "user", parts: [{ text: question }] }],
+      generationConfig: {
+        thinkingConfig: { thinkingLevel },
+      },
+    }),
   });
 
-  if (response.status === 429 || response.status === 503) {
-    await wait(1200);
-    response = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey,
-      },
-      body: JSON.stringify(payload),
-    });
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error(`Gemini API error (${model}):`, response.status, errorText);
+    return { ok: false as const, status: response.status, answer: "" };
   }
 
-  return response;
+  const data = await response.json();
+  if (data.usageMetadata) {
+    console.log(`Gemini usage (${model}):`, data.usageMetadata);
+  }
+
+  const answer = extractAnswer(data);
+  if (!answer) {
+    console.warn(`Empty Gemini answer (${model}), finishReason:`, data.candidates?.[0]?.finishReason);
+  }
+
+  return { ok: true as const, status: 200, answer };
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -74,7 +103,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(404).json({ error: "User account not found." });
     }
 
-    // Pre-calculate exact all-time totals on the server to save AI tokens and speed up replies
+    // Pre-calculate exact all-time totals on the server
     let totalAllowance = 0;
     let totalExpenses = 0;
     for (const tx of allUserTx) {
@@ -93,10 +122,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       transactionCount: allUserTx.length,
     };
 
-    // Keep prompt size compact by passing only the 20 latest transactions plus the pre-calculated summary
     const recentTransactions = allUserTx.slice(0, 20);
 
-    // Instruct the model to give concise, need-only answers in the user's exact language and speaking style
+    // Instruct the model to give brief, need-only answers in the user's language and style
     const systemPrompt = [
       "You are the built-in AI Assistant for Allowance Tracker.",
       "Answer ONLY what the user specifically asked—do not add unrequested details, extra tips, filler, or long explanations.",
@@ -116,56 +144,29 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       JSON.stringify(recentTransactions),
     ].join("\n");
 
-    // Send the request to Gemini 4 Hydrogen with LOW thinking for fast, token-efficient chat replies
-    const model = process.env.GEMINI_MODEL || "gemini-4-hydrogen";
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    // Try primary lightweight model first, then fall back to gemini-4-hydrogen if needed
+    const primaryModel = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+    const fallbackModel = "gemini-4-hydrogen";
 
-    const geminiResponse = await requestGemini(endpoint, apiKey, {
-      systemInstruction: { parts: [{ text: systemPrompt }] },
-      contents: [{ role: "user", parts: [{ text: question }] }],
-      generationConfig: {
-        thinkingConfig: { thinkingLevel: "LOW" },
-      },
-    });
+    const primaryThinking = primaryModel.includes("flash-lite") ? "MINIMAL" : "LOW";
+    let result = await callGeminiModel(primaryModel, primaryThinking, apiKey, systemPrompt, question);
 
-    if (!geminiResponse.ok) {
-      const errorText = await geminiResponse.text();
-      console.error("Gemini API error:", geminiResponse.status, errorText);
+    if ((!result.ok || !result.answer) && primaryModel !== fallbackModel) {
+      result = await callGeminiModel(fallbackModel, "LOW", apiKey, systemPrompt, question);
+    }
 
-      if (geminiResponse.status === 429) {
+    if (!result.ok) {
+      if (result.status === 429) {
         return res.status(429).json({
           error: "Too many messages right now. Please wait a few seconds and try again.",
         });
       }
-
       return res.status(502).json({ error: "AI Assistant is temporarily unavailable." });
     }
 
-    // Parse the response, log token usage to Vercel Logs, and return only the visible answer text
-    const geminiData = (await geminiResponse.json()) as {
-      candidates?: Array<{
-        content?: {
-          parts?: Array<{ text?: string; thought?: boolean }>;
-        };
-      }>;
-      usageMetadata?: {
-        promptTokenCount?: number;
-        candidatesTokenCount?: number;
-        thoughtsTokenCount?: number;
-        totalTokenCount?: number;
-      };
-    };
-
-    if (geminiData.usageMetadata) {
-      console.log("Gemini usage:", geminiData.usageMetadata);
-    }
-
     const answer =
-      geminiData.candidates?.[0]?.content?.parts
-        ?.filter((part) => !part.thought && typeof part.text === "string")
-        .map((part) => part.text || "")
-        .join("")
-        .trim() || "I couldn't catch that properly—try rephrasing your question and I'll help right away.";
+      result.answer ||
+      "I couldn't catch that properly—try rephrasing your question and I'll help right away.";
 
     return res.status(200).json({ answer });
   } catch (error) {
