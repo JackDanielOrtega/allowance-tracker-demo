@@ -18,12 +18,147 @@
     </div>
   </header>
 
-  <main class="landing-hero">
-    <div class="hero-content">
-      <h1 class="hero-title">Track Your Allowance, Simply.</h1>
-      <p class="hero-subtitle">Record your daily and weekly allowance, monitor expenses, and always know your exact remaining balance.</p>
-      <a href="/signup" class="btn-get-started">Get Started</a>
-    </div>
+  <main class="landing-content">
+    <section class="hero-section" aria-label="Welcome">
+      <div class="hero-left">
+        <h1 class="hero-title">Track Your Allowance, Simply.</h1>
+        <p class="hero-subtitle">Record your daily and weekly allowance, monitor expenses, and always know your exact remaining balance.</p>
+        <a href="/signup" class="btn-get-started">Get Started &rarr;</a>
+      </div>
+
+      <div class="hero-right">
+        <div class="preview-shell" aria-hidden="true">
+          <div class="preview-timeframe-bar">
+            <span class="preview-tf-btn active">Today</span>
+            <span class="preview-tf-btn">Last 7 Days</span>
+            <span class="preview-tf-btn">Last 30 Days</span>
+            <span class="preview-tf-btn">All Time</span>
+          </div>
+
+          <div class="preview-summary-grid">
+            <div class="preview-balance-card">
+              <span class="preview-balance-label">Available Balance</span>
+              <p class="preview-balance-value">&#8369; 1,250.00</p>
+              <span class="preview-balance-sub">All-time remaining balance</span>
+            </div>
+
+            <div class="preview-totals-stack">
+              <div class="preview-metric-card preview-metric-allowance">
+                <div class="preview-metric-top">
+                  <span class="preview-metric-label">Total Allowance</span>
+                  <span class="preview-range-tag">Today</span>
+                </div>
+                <p class="preview-metric-value">&#8369; 1,500.00</p>
+              </div>
+
+              <div class="preview-metric-card preview-metric-expense">
+                <div class="preview-metric-top">
+                  <span class="preview-metric-label">Total Expenses</span>
+                  <span class="preview-range-tag">Today</span>
+                </div>
+                <p class="preview-metric-value">&#8369; 250.00</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="preview-history-section">
+            <h2 class="preview-history-title">Transaction History</h2>
+
+            <div class="preview-search-box">Search description...</div>
+
+            <div class="preview-filter-row">
+              <span class="preview-filter-pill">All Types</span>
+              <span class="preview-filter-pill">All Categories</span>
+              <span class="preview-filter-pill">All Time</span>
+            </div>
+
+            <div class="preview-tx-list">
+              <div class="preview-tx-row">
+                <div class="preview-tx-info">
+                  <span class="preview-tx-desc">Burgers</span>
+                  <div class="preview-tx-meta">
+                    <span class="preview-tx-category">Food</span>
+                    <span>Dec 8, 2026</span>
+                  </div>
+                </div>
+                <span class="preview-tx-amount expense">-&#8369; 250.00</span>
+                <div class="preview-tx-actions">
+                  <span class="preview-btn-edit">Edit</span>
+                  <span class="preview-btn-delete">Delete</span>
+                </div>
+              </div>
+
+              <div class="preview-tx-row">
+                <div class="preview-tx-info">
+                  <span class="preview-tx-desc">Weekly Allowance</span>
+                  <div class="preview-tx-meta">
+                    <span class="preview-tx-category">Allowance</span>
+                    <span>Dec 8, 2026</span>
+                  </div>
+                </div>
+                <span class="preview-tx-amount income">+&#8369; 1,500.00</span>
+                <div class="preview-tx-actions">
+                  <span class="preview-btn-edit">Edit</span>
+                  <span class="preview-btn-delete">Delete</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="features-section" aria-label="Features">
+      <div class="features-grid">
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="2" ry="2"/>
+              <line x1="2" y1="10" x2="22" y2="10"/>
+            </svg>
+          </div>
+          <div class="feature-body">
+            <h2 class="feature-title">Instant Balance Tracking</h2>
+            <p class="feature-desc">See what you have left across Today, 7 Days, 30 Days, or All Time.</p>
+          </div>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+              <polyline points="10 9 9 9 8 9"/>
+            </svg>
+          </div>
+          <div class="feature-body">
+            <h2 class="feature-title">Easy Expense Logging</h2>
+            <p class="feature-desc">Categorize your spending across Food, Transport, School, Bills, and more.</p>
+          </div>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7"/>
+              <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+            </svg>
+          </div>
+          <div class="feature-body">
+            <h2 class="feature-title">Searchable History</h2>
+            <p class="feature-desc">Filter past records by type, category, or date, and edit or delete entries anytime.</p>
+          </div>
+        </article>
+      </div>
+    </section>
   </main>
+
+  <footer class="landing-footer">
+    <div class="footer-inner">
+      <p>Allowance Tracker &copy; 2026 &bull; Simple student allowance &amp; expense tracking</p>
+    </div>
+  </footer>
 </body>
 </html>
